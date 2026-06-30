@@ -1,0 +1,21 @@
+============ Phân tích lỗi ===============
+
+1. Khi gọi GET /products/1, vì sao API trả về 404 Not Found?
+Vì route được khai báo là /products/product_id — đây là một chuỗi tĩnh (static path), không phải path parameter. FastAPI hiểu đây là một endpoint cố định có path đúng y như vậy: /products/product_id. Khi bạn gọi /products/1, FastAPI không tìm thấy route nào khớp với path này (vì 1 ≠ product_id), nên trả về 404.
+
+
+2. Dòng code nào đang khai báo sai Path Parameter?
+@app.get("/products/product_id")
+
+
+3. Vì sao /products/product_id không phải là Path Parameter?
+Trong FastAPI, để khai báo một path parameter, bạn phải bọc tên biến trong dấu {}, ví dụ {product_id}. Cú pháp này báo cho FastAPI biết: "đây là một biến động, hãy nhận bất kỳ giá trị nào ở vị trí này và gán vào tham số product_id trong hàm xử lý".
+Khi viết /products/product_id (không có {}), FastAPI coi product_id chỉ là một chuỗi ký tự văn bản bình thường — giống như viết /products/abc hay /products/hello. Nó không có ý nghĩa "biến" gì cả, chỉ là một phần cố định của URL.
+Vì vậy:
+
+/products/product_id → một static route duy nhất, chỉ khớp khi URL gọi đúng y nguyên là /products/product_id
+/products/{product_id} → một dynamic route, khớp với /products/1, /products/2, /products/99, v.v., và giá trị sau /products/ sẽ được FastAPI tự động gán vào biến product_id
+
+
+4. Endpoint đúng cần sửa thành gì?
+Chỉ cần thêm dấu {} quanh product_id trong decorator @app.get(...). Phần signature của hàm (product_id: int) đã đúng từ trước — đây chính là nơi FastAPI dùng để ánh xạ giá trị từ path parameter và validate kiểu dữ liệu (int).
